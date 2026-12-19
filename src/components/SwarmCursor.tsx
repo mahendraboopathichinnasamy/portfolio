@@ -767,6 +767,7 @@ const SwarmCursor: React.FC<SwarmCursorProps> = ({
       presence += (goal - presence) * (1 - Math.exp(-dt / 0.25));
     };
 
+    const portrait = document.querySelector('[data-swarm-exclude]');
     const draw = () => {
       if (!gl || gl.isContextLost()) return;
       const s = getEffectiveSettings();
@@ -857,6 +858,24 @@ const SwarmCursor: React.FC<SwarmCursorProps> = ({
       if (u.uRatio) gl.uniform1f(u.uRatio, view.ratio);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, written);
       gl.bindVertexArray(null);
+
+      // Clear even partial particles and click bursts inside the portrait.
+      const box = portrait?.getBoundingClientRect();
+      if (box && box.bottom > 0 && box.top < window.innerHeight) {
+        const frame = canvas.getBoundingClientRect();
+        if (!frame.width || !frame.height) return;
+        const sx = canvas.width / frame.width;
+        const sy = canvas.height / frame.height;
+        const left = Math.floor((box.left - frame.left) * sx);
+        const right = Math.ceil((box.right - frame.left) * sx);
+        // WebGL measures y from the bottom of the canvas.
+        const bottom = Math.floor((frame.bottom - box.bottom) * sy);
+        const top = Math.ceil((frame.bottom - box.top) * sy);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(left, bottom, right - left, top - bottom);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.disable(gl.SCISSOR_TEST);
+      }
     };
 
     const resize = () => {
@@ -1060,6 +1079,7 @@ const SwarmCursor: React.FC<SwarmCursorProps> = ({
     window.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     document.addEventListener('visibilitychange', onVisibility);
+    if (reduce) window.addEventListener('scroll', wake, { passive: true });
 
     resize();
     wakeRef.current = wake;
@@ -1084,6 +1104,7 @@ const SwarmCursor: React.FC<SwarmCursorProps> = ({
       window.removeEventListener('touchcancel', onTouchEnd);
 
       document.removeEventListener('visibilitychange', onVisibility);
+      if (reduce) window.removeEventListener('scroll', wake);
 
       if (gl && !gl.isContextLost()) {
         gl.deleteBuffer(cornerBuffer);

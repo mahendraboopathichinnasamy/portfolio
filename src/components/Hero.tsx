@@ -129,6 +129,7 @@ export default function Hero({ onOpenResume }: HeroProps) {
           <div className="lg:col-span-5 flex justify-center lg:justify-end items-center relative">
             <motion.div
               data-swarm-target
+              data-swarm-exclude
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
@@ -155,7 +156,7 @@ export default function Hero({ onOpenResume }: HeroProps) {
                 <div className="absolute bottom-3 left-3 right-3 text-center">
                   <div className="inline-block px-3.5 py-1 rounded-full bg-[#050B14]/90 border border-[#00E5FF]/30 backdrop-blur-md shadow-[0_4px_15px_rgba(0,0,0,0.5)]">
                     <p className="text-[11px] sm:text-xs font-semibold text-slate-200">
-                      Junior App Developer • Flutter &amp; Web
+                      Junior Application Developer • Flutter &amp; Web
                     </p>
                   </div>
                 </div>
